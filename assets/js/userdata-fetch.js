@@ -1,12 +1,17 @@
+
 // ==========================================================
-// POKÉPLAZA — UTILISATEUR DE TEST
+// POKÉPLAZA — RÉCUPÉRATION DES DONNÉES UTILISATEUR
 // ==========================================================
 
-(async () => {
-  const FORUM_URL = "https://themistrials.forumactif.com/";
+// = CONFIGURATION
 
+const FORUM_URL = "https://themistrials.forumactif.com/";
+
+// = RÉCUPÉRATION
+
+async function recupererUserdata() {
   try {
-    // > RÉCUPÉRATION DES DONNÉES DU FORUM
+    // > CHARGEMENT DE LA PAGE D'ACCUEIL
 
     const response = await fetch(FORUM_URL, {
       credentials: "include",
@@ -18,62 +23,78 @@
 
     const html = await response.text();
 
-    // > EXTRACTION DE _userdata
+    // > ANALYSE DU HTML
 
     const documentForum = new DOMParser().parseFromString(
       html,
       "text/html"
     );
 
-    const script = [...documentForum.scripts].find((script) =>
-      script.textContent.includes('_userdata["username"]')
+    // > RECHERCHE DU SCRIPT UTILISATEUR
+
+    const scripts = [...documentForum.querySelectorAll("script")];
+
+    const script = scripts.find((element) =>
+      element.textContent.includes('_userdata["username"]')
     );
 
     if (!script) {
       throw new Error("Script utilisateur introuvable.");
     }
 
-    const source = script.textContent;
+    // > EXTRACTION DANS UN CONTEXTE ISOLÉ
 
-    // > RÉCUPÉRATION DES VALEURS
+    const iframe = document.createElement("iframe");
 
-    const getValue = (key) => {
-      const match = source.match(
-        new RegExp(`_userdata\\["${key}"\\]\\s*=\\s*(.*?);`)
+    iframe.style.display = "none";
+    document.body.appendChild(iframe);
+
+    try {
+      iframe.contentWindow.eval(script.textContent);
+
+      const userdata = iframe.contentWindow._userdata;
+
+      if (!userdata || !userdata.username) {
+        throw new Error("Données utilisateur introuvables.");
+      }
+
+      // > INJECTION
+
+      window._userdata = {
+        session_logged_in: userdata.session_logged_in,
+        username: userdata.username,
+        user_id: userdata.user_id,
+        tpl_used: userdata.tpl_used,
+        user_level: userdata.user_level,
+        user_lang: userdata.user_lang,
+
+        avatar: userdata.avatar,
+        avatar_link: userdata.avatar_link,
+
+        user_posts: userdata.user_posts,
+        user_nb_privmsg: userdata.user_nb_privmsg,
+        groupcolor: userdata.groupcolor,
+        user_points: userdata.user_points,
+
+        notifications: userdata.notifications,
+        activate_toolbar: userdata.activate_toolbar,
+        fix_toolbar: userdata.fix_toolbar,
+      };
+
+      console.log(
+        "PokéPlaza — Utilisateur récupéré :",
+        window._userdata
       );
 
-      if (!match) return null;
-
-      return Function(`return (${match[1]})`)();
-    };
-
-    const keys = [
-      "session_logged_in",
-      "username",
-      "user_id",
-      "tpl_used",
-      "user_level",
-      "user_lang",
-      "avatar",
-      "avatar_link",
-      "user_posts",
-      "user_nb_privmsg",
-      "groupcolor",
-      "user_points",
-      "notifications",
-      "activate_toolbar",
-      "fix_toolbar",
-    ];
-
-    // > INJECTION
-
-    window._userdata = Object.fromEntries(
-      keys.map((key) => [key, getValue(key)])
-    );
-
-    console.log("PokéPlaza — Utilisateur récupéré :", window._userdata);
+    } finally {
+      iframe.remove();
+    }
 
   } catch (error) {
     console.error("PokéPlaza — Erreur userdata :", error);
   }
-})();
+}
+
+// = INITIALISATION
+
+recupererUserdata();

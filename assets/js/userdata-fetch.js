@@ -93,6 +93,7 @@
      // > INJECTION
 
      window._userdata = userdata;
+    return userdata;
 
      console.log(
        "PokéPlaza — Utilisateur récupéré :",
@@ -106,4 +107,4 @@
 
  // = INITIALISATION
 
- recupererUserdata();
+window.userdataReady = recupererUserdata();

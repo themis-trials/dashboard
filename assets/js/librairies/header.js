@@ -1,4 +1,4 @@
-import { getCurrentMember } from "../member-data.js";
+import { getCurrentMember } from "https://themis-trials.github.io/dashboard/assets/js/member-data.js";
 
 // ==========================================================
 // POKÉPLAZA — GÉNÉRATION HEADER

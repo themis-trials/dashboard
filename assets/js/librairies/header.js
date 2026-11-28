@@ -58,11 +58,17 @@ export async function creerHeaderProfile(titre) {
 
   // > PROFIL : UNIQUEMENT SI NÉCESSAIRE
 
-  if (!header.classList.contains("header-profile")) return;
+if (!header.classList.contains("header-profile")) return;
 
-  const userdata = window._userdata;
+// > ATTENTE DES DONNÉES UTILISATEUR
 
-  if (!userdata || !userdata.session_logged_in) return;
+if (window.userdataReady) {
+  await window.userdataReady;
+}
+
+const userdata = window._userdata;
+
+if (!userdata || !userdata.session_logged_in) return;
 
   // > RÉCUPÉRATION DU MEMBRE
 
